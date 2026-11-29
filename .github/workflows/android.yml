@@ -52,6 +52,11 @@ jobs:
           p.write_text(s[:pos] + "\n" + addition + s[pos:])
           PY
           
+      - name: Fix InputType import
+        run: |
+          sed -i 's/import android.view.inputmethod.InputType/import android.text.InputType/' breathe-android/app/src/main/java/com/shanuj/breathe/MainActivity.kt
+          
+          
       - name: Build debug APK
         run: gradle -p breathe-android assembleDebug
 
