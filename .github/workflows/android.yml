@@ -30,6 +30,28 @@ jobs:
       - name: Extract Android project
         run: unzip Breathe_Android_Source.zip -d .
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("breathe-android/app/build.gradle.kts")
+          s = p.read_text()
+          pos = s.rfind("\n}")
+          if pos < 0:
+              raise SystemExit("Could not find android block")
+          addition = """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """
+          p.write_text(s[:pos] + "\n" + addition + s[pos:])
+          PY
+          
       - name: Build debug APK
         run: gradle -p breathe-android assembleDebug
 
